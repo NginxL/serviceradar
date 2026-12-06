@@ -85,6 +85,9 @@ func (s managedCertificatePolicyStore) install(envelope ManagedCertificatePolicy
 	if err := snapshot.validate(s.now()); err != nil {
 		return nil, err
 	}
+	if err := cleanupStaleManagedPolicyTemps(filepath.Dir(s.path), s.now()); err != nil {
+		return nil, err
+	}
 	previous, err := os.ReadFile(s.path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return nil, err
