@@ -85,6 +85,9 @@ func (s managedCertificatePolicyStore) install(envelope ManagedCertificatePolicy
 	if err := snapshot.validate(s.now()); err != nil {
 		return nil, err
 	}
+	if err := cleanupStaleManagedCertificatePolicyTemps(filepath.Dir(s.path), s.now()); err != nil {
+		return nil, fmt.Errorf("clean stale certificate policy temporary files: %w", err)
+	}
 	previous, err := os.ReadFile(s.path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return nil, err
@@ -101,7 +104,7 @@ func (s managedCertificatePolicyStore) install(envelope ManagedCertificatePolicy
 			return &ManagedCertificatePolicyInstallation{true, snapshot.GeneratedAt, snapshot.ValidUntil}, nil
 		}
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(s.path), ".policy-")
+	tmp, err := os.CreateTemp(filepath.Dir(s.path), managedCertificatePolicyTempPrefix)
 	if err != nil {
 		return nil, err
 	}
